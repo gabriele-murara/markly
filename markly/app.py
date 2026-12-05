@@ -6,8 +6,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QObject, Qt, Signal
-from PySide6.QtGui import QAction, QKeySequence, QShortcut
+from PySide6.QtCore import QEvent, QMarginsF, QObject, Qt, Signal
+from PySide6.QtGui import QAction, QKeySequence, QPageLayout, QPageSize, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
@@ -168,11 +168,17 @@ class MainWindow(QMainWindow):
         open_action = QAction("&Apri…", self)
         open_action.setShortcut(QKeySequence.StandardKey.Open)
         open_action.triggered.connect(self.choose_file)
+        self._export_action = QAction("&Esporta in PDF…", self)
+        self._export_action.setShortcut(QKeySequence("Ctrl+E"))
+        self._export_action.setEnabled(False)
+        self._export_action.triggered.connect(self.export_pdf)
+        self._page.pdfPrintingFinished.connect(self._pdf_finished)
         quit_action = QAction("&Esci", self)
         quit_action.setShortcut(QKeySequence.StandardKey.Quit)
         quit_action.triggered.connect(self.close)
         file_menu = self.menuBar().addMenu("&File")
         file_menu.addAction(open_action)
+        file_menu.addAction(self._export_action)
         file_menu.addSeparator()
         file_menu.addAction(quit_action)
         about_action = QAction("&Informazioni su markly", self)
@@ -206,6 +212,7 @@ class MainWindow(QMainWindow):
         self._path = path
         self._last_dir = str(path.parent)
         self._find_bar.close_bar()
+        self._export_action.setEnabled(True)
         self._update_title()
         return True
 
@@ -213,6 +220,32 @@ class MainWindow(QMainWindow):
         """Rilegge da disco il documento aperto."""
         if self._path:
             self.open_file(self._path)
+
+    def export_pdf(self) -> None:
+        """Salva il documento aperto come PDF (A4)."""
+        if not self._path:
+            return
+        default = str(self._path.with_suffix(".pdf"))
+        target, _ = QFileDialog.getSaveFileName(
+            self, "Esporta in PDF", default, "Documenti PDF (*.pdf)"
+        )
+        if not target:
+            return
+        if not target.lower().endswith(".pdf"):
+            target += ".pdf"
+        layout = QPageLayout(
+            QPageSize(QPageSize.PageSizeId.A4),
+            QPageLayout.Orientation.Portrait,
+            QMarginsF(15, 15, 15, 15),
+            QPageLayout.Unit.Millimeter,
+        )
+        self._page.printToPdf(target, layout)
+
+    def _pdf_finished(self, path: str, ok: bool) -> None:
+        if not ok:
+            QMessageBox.critical(
+                self, "Esportazione non riuscita", f"Impossibile scrivere «{path}»."
+            )
 
     def zoom(self, delta: float) -> None:
         """Ingrandisce (delta > 0) o riduce il documento."""

@@ -3,10 +3,10 @@
 **markly** è un lettore Markdown per Linux: apre un file Markdown e lo mostra
 formattato, pronto da leggere.
 
-Fa solo questo, di proposito. Non è un editor: non modifica, non salva, non esporta e non
-ha schede, progetti, plugin o funzioni accessorie. La priorità è mostrare correttamente
-qualsiasi documento Markdown esistente, compresi quelli scritti anni fa con varianti
-diverse da CommonMark.
+Fa solo questo, di proposito. Non è un editor: non modifica e non salva (unica eccezione,
+l'esportazione in PDF) e non ha schede, progetti, plugin o funzioni accessorie. La priorità
+è mostrare correttamente qualsiasi documento Markdown esistente, compresi quelli scritti
+anni fa con varianti diverse da CommonMark.
 
 ## Installazione (Lubuntu / Ubuntu 24.04)
 
@@ -35,6 +35,7 @@ markly --version        # mostra la versione ed esce
 |---|---|
 | Aprire un documento | **File → Apri…** oppure **Ctrl+O** |
 | Ricaricare il documento da disco | **F5** |
+| Esportare il documento in PDF (A4) | **File → Esporta in PDF…** oppure **Ctrl+E** |
 | Uscire | **File → Esci** oppure **Ctrl+Q** |
 | Versione e autore | **Aiuto → Informazioni su markly** |
 | Copiare il testo | selezione con il mouse, poi **Ctrl+C** o menu contestuale → Copia |

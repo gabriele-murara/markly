@@ -53,3 +53,17 @@ dd { margin-left: 1.5em; }
 .footnotes { font-size: 0.9em; color: var(--muted); }
 hr.footnotes-sep { margin-top: 3em; }
 kbd { border: 1px solid var(--border); border-radius: 4px; padding: 0.1em 0.4em; }
+@media print {
+  :root {
+    --fg: #1f2328;
+    --bg: #ffffff;
+    --muted: #59636e;
+    --border: #d1d9e0;
+    --code-bg: #f6f8fa;
+    --link: #0969da;
+  }
+  .markdown-body { max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  pre, blockquote, table, img { break-inside: avoid; }
+  h1, h2, h3, h4, h5, h6 { break-after: avoid; }
+}
