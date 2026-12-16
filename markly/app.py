@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QMarginsF, QObject, Qt, Signal
+from PySide6.QtCore import QEvent, QMarginsF, QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence, QPageLayout, QPageSize, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
@@ -186,8 +186,24 @@ class MainWindow(QMainWindow):
         help_menu = self.menuBar().addMenu("&Aiuto")
         help_menu.addAction(about_action)
 
-        self.resize(980, 1000)
+        # Stima iniziale; l'altezza definitiva si calcola dopo la comparsa.
+        self.resize(980, self.screen().availableGeometry().height())
+        self._fitted = False
         self._update_title()
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        if not self._fitted:
+            self._fitted = True
+            # Dopo la comparsa sono noti lo schermo scelto e la cornice del window manager.
+            QTimer.singleShot(0, self._fit_to_screen)
+
+    def _fit_to_screen(self) -> None:
+        """Rende la finestra, cornice compresa, alta quanto lo schermo che la ospita."""
+        area = self.screen().availableGeometry()
+        frame = self.frameGeometry().height() - self.height()
+        self.resize(self.width(), area.height() - frame)
+        self.move(self.x(), area.top())
 
     def choose_file(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
